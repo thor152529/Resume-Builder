@@ -2,72 +2,119 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Resume Builder</title>
+  <title>Resume Builder — ATS-Friendly Resume &amp; Scoring Studio</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <style>
-    body { font-family: 'Roboto', sans-serif; background:#f4f6f8; margin:0; }
-    header { background:#1e293b; color:#fff; padding:15px; text-align:center; }
-    .container { display:flex; gap:20px; padding:20px; }
-    .form-box { width:45%; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
-    .preview-box { width:55%; background:#fff; padding:20px; border-radius:8px; box-shadow:0 2px 8px rgba(0,0,0,0.1); }
-    h2 { margin-top:0; color:#1e293b; }
-    label { font-weight:500; margin-top:10px; display:block; }
-    input, textarea { width:100%; padding:8px; margin-top:5px; border:1px solid #ccc; border-radius:4px; }
-    textarea { resize:vertical; }
-    button { margin-top:15px; padding:10px 15px; background:#2563eb; color:#fff; border:none; border-radius:4px; cursor:pointer; }
-    button:hover { background:#1d4ed8; }
-    /* Resume Template */
-    .resume { padding:20px; }
-    .name { font-size:26px; font-weight:700; }
-    .section { margin-top:15px; }
-    .section h3 { border-bottom:2px solid #2563eb; color:#2563eb; margin-bottom:5px; }
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --ink: #0f172a;
+      --muted: #475569;
+      --accent: #2563eb;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; }
+    body { font-family: 'Inter', system-ui, sans-serif; background: var(--bg); color: var(--ink); margin: 0; }
+    header { background: #0f172a; color: #fff; padding: 16px 24px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    header h1 { margin: 0; font-size: 1.25rem; }
+    header p { margin: 2px 0 0; font-size: 0.85rem; color: #94a3b8; }
+    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .container { display: grid; grid-template-columns: minmax(320px, 44%) 1fr; gap: 20px; padding: 20px; max-width: 1360px; margin: 0 auto; }
+    @media (max-width: 900px) { .container { grid-template-columns: 1fr; } }
+    .panel { background: var(--surface); padding: 20px; border-radius: 10px; border: 1px solid var(--border); box-shadow: 0 2px 10px rgba(15, 23, 42, 0.05); }
+    h2 { margin: 0 0 12px; font-size: 1.05rem; color: var(--ink); }
+    label { font-weight: 600; font-size: 0.82rem; margin-top: 10px; display: block; color: var(--muted); }
+    input, textarea { width: 100%; padding: 9px 10px; margin-top: 4px; border: 1px solid #cbd5e1; border-radius: 6px; font: inherit; font-size: 0.9rem; }
+    textarea { resize: vertical; min-height: 70px; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    button { padding: 9px 14px; background: var(--accent); color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.88rem; }
+    button:hover { background: #1d4ed8; }
+    button.secondary { background: #334155; }
+    button.secondary:hover { background: #1e293b; }
+    button.ghost { background: #e2e8f0; color: #0f172a; }
+    button.ghost:hover { background: #cbd5e1; }
+    .ats-card { margin-top: 16px; padding: 14px; border-radius: 8px; background: #f8fafc; border: 1px solid var(--border); }
+    .ats-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ats-bar { height: 8px; border-radius: 999px; background: #e2e8f0; overflow: hidden; }
+    .ats-fill { height: 100%; background: var(--accent); transition: width 0.2s ease; }
+    .ats-tips { margin: 8px 0 0 18px; font-size: 0.8rem; color: var(--muted); }
+    .resume { padding: 28px; background: #fff; border: 1px solid var(--border); border-radius: 6px; }
+    .name { font-size: 26px; font-weight: 700; color: #0f172a; }
+    .contact { font-size: 0.9rem; color: #475569; margin-top: 4px; }
+    .section { margin-top: 16px; }
+    .section h3 { border-bottom: 2px solid var(--accent); color: var(--accent); margin: 0 0 6px; padding-bottom: 3px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    .section p { margin: 0; white-space: pre-line; font-size: 0.92rem; line-height: 1.5; color: #1e293b; }
+    @media print {
+      header, .form-box { display: none !important; }
+      .container { display: block; padding: 0; }
+      .preview-box, .resume { border: none; box-shadow: none; padding: 0; }
+    }
   </style>
 </head>
 <body>
 <header>
-  <h1>Resume Builder Website</h1>
-  <p>Mini Project – AKTU | ATS Friendly Resume Generator</p>
+  <div>
+    <h1>Resume Builder &amp; ATS Readiness Studio</h1>
+    <p>Client-side ATS-friendly resume generator with live completeness scoring and PDF export</p>
+  </div>
+  <div class="header-actions">
+    <button type="button" class="secondary" id="loadSampleBtn">Load Sample</button>
+    <button type="button" class="ghost" id="resetBtn">Clear</button>
+  </div>
 </header>
 
 <div class="container">
-  <!-- Input Form -->
-  <div class="form-box">
-    <h2>Enter Details</h2>
-    <label>Full Name</label>
-    <input id="name" oninput="updateResume()" />
+  <div class="panel form-box">
+    <h2>Candidate Details</h2>
+    <label for="name">Full Name</label>
+    <input id="name" placeholder="Rajeev Barman" />
 
-    <label>Email</label>
-    <input id="email" oninput="updateResume()" />
+    <label for="email">Email</label>
+    <input id="email" type="email" placeholder="rajeev@example.com" />
 
-    <label>Phone</label>
-    <input id="phone" oninput="updateResume()" />
+    <label for="phone">Phone</label>
+    <input id="phone" placeholder="+91 9876543210" />
 
-    <label>Career Objective</label>
-    <textarea id="objective" oninput="updateResume()"></textarea>
+    <label for="links">GitHub / LinkedIn / Portfolio</label>
+    <input id="links" placeholder="https://github.com/thor152529" />
 
-    <label>Education</label>
-    <textarea id="education" oninput="updateResume()"></textarea>
+    <label for="objective">Career Summary / Objective</label>
+    <textarea id="objective" placeholder="Computer Science undergraduate focused on ML systems, security, and full-stack engineering."></textarea>
 
-    <label>Skills</label>
-    <textarea id="skills" oninput="updateResume()"></textarea>
+    <label for="education">Education</label>
+    <textarea id="education" placeholder="B.Tech in Computer Science & Engineering, AKTU (2024–2028)"></textarea>
 
-    <label>Projects / Experience</label>
-    <textarea id="experience" oninput="updateResume()"></textarea>
+    <label for="skills">Technical Skills (comma-separated)</label>
+    <textarea id="skills" placeholder="Python, TypeScript, Java, MySQL, Scikit-learn, React, FastAPI, Docker"></textarea>
 
-    <button onclick="downloadPDF()">Download Resume (PDF)</button>
+    <label for="experience">Projects &amp; Experience</label>
+    <textarea id="experience" rows="5" placeholder="- Engineered ScamShield AI phishing detector achieving 94%+ ROC-AUC..."></textarea>
+
+    <div class="btn-row">
+      <button type="button" id="downloadPdfBtn">Download Resume (PDF)</button>
+      <button type="button" class="secondary" onclick="window.print()">Print / Save PDF</button>
+    </div>
+
+    <div class="ats-card" aria-live="polite">
+      <div class="ats-head">
+        <strong>ATS Readiness Score</strong>
+        <span id="atsLabel">0 / 100 · Needs Improvement</span>
+      </div>
+      <div class="ats-bar"><div class="ats-fill" id="atsFill" style="width:0%"></div></div>
+      <ul class="ats-tips" id="atsTips"></ul>
+    </div>
   </div>
 
-  <!-- Resume Preview -->
-  <div class="preview-box">
-    <h2>Live Preview</h2>
+  <div class="panel preview-box">
+    <h2>Live ATS Preview</h2>
     <div id="resume" class="resume">
       <div class="name" id="r_name">Your Name</div>
-      <div id="r_contact">Email | Phone</div>
+      <div class="contact" id="r_contact">Email | Phone | Links</div>
 
       <div class="section">
-        <h3>Objective</h3>
+        <h3>Summary</h3>
         <p id="r_objective"></p>
       </div>
 
@@ -77,32 +124,103 @@
       </div>
 
       <div class="section">
-        <h3>Skills</h3>
+        <h3>Technical Skills</h3>
         <p id="r_skills"></p>
       </div>
 
       <div class="section">
-        <h3>Experience / Projects</h3>
+        <h3>Projects &amp; Experience</h3>
         <p id="r_experience"></p>
       </div>
     </div>
   </div>
 </div>
 
+<script src="ats-analyzer.js"></script>
 <script>
-  function updateResume() {
-    r_name.innerText = name.value || 'Your Name';
-    r_contact.innerText = `${email.value || 'Email'} | ${phone.value || 'Phone'}`;
-    r_objective.innerText = objective.value;
-    r_education.innerText = education.value;
-    r_skills.innerText = skills.value;
-    r_experience.innerText = experience.value;
+  const STORAGE_KEY = 'resume-builder-state-v1';
+  const FIELDS = ['name', 'email', 'phone', 'links', 'objective', 'education', 'skills', 'experience'];
+
+  const SAMPLE_DATA = {
+    name: 'Rajeev Barman',
+    email: 'rajeevbarman.500@gmail.com',
+    phone: '+91 9876543210',
+    links: 'https://github.com/thor152529',
+    objective: 'Computer Science undergraduate building reliable AI/ML systems, cybersecurity tools, and full-stack web applications with verifiable benchmarks.',
+    education: 'B.Tech in Computer Science & Engineering, Dr. A.P.J. Abdul Kalam Technical University (2024–2028)',
+    skills: 'Python, TypeScript, Java, SQL, Scikit-learn, React, FastAPI, Node.js, Docker, MySQL',
+    experience: '• Engineered ScamShield AI, a lexical phishing URL detector combining Random Forest and heuristic rules with sub-5ms inference latency.\n• Built Railway Reservation System using Java 17 HttpServer, JDBC, MySQL stored procedures, triggers, and Docker Compose.\n• Developed EcoSort mobile-first waste classification prototype with Firebase persistence and bilingual i18n.'
+  };
+
+  function getFormData() {
+    const data = {};
+    for (const id of FIELDS) {
+      data[id] = document.getElementById(id).value;
+    }
+    return data;
   }
 
-  function downloadPDF() {
-    const element = document.getElementById('resume');
-    html2pdf().from(element).save('Resume.pdf');
+  function setFormData(data) {
+    for (const id of FIELDS) {
+      document.getElementById(id).value = data[id] || '';
+    }
   }
+
+  function updateResume() {
+    const data = getFormData();
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch (_) {}
+
+    document.getElementById('r_name').textContent = data.name.trim() || 'Your Name';
+    const contactParts = [data.email.trim() || 'Email', data.phone.trim() || 'Phone'];
+    if (data.links.trim()) contactParts.push(data.links.trim());
+    document.getElementById('r_contact').textContent = contactParts.join(' | ');
+    document.getElementById('r_objective').textContent = data.objective;
+    document.getElementById('r_education').textContent = data.education;
+    document.getElementById('r_skills').textContent = data.skills;
+    document.getElementById('r_experience').textContent = data.experience;
+
+    if (window.ResumeATS) {
+      const report = window.ResumeATS.evaluateResume(data);
+      document.getElementById('atsLabel').textContent = `${report.score} / 100 · ${report.tier}`;
+      document.getElementById('atsFill').style.width = `${report.score}%`;
+      const tipsEl = document.getElementById('atsTips');
+      tipsEl.textContent = '';
+      for (const tip of report.suggestions.slice(0, 4)) {
+        const li = document.createElement('li');
+        li.textContent = tip;
+        tipsEl.appendChild(li);
+      }
+    }
+  }
+
+  for (const id of FIELDS) {
+    document.getElementById(id).addEventListener('input', updateResume);
+  }
+
+  document.getElementById('loadSampleBtn').addEventListener('click', () => {
+    setFormData(SAMPLE_DATA);
+    updateResume();
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', () => {
+    setFormData({});
+    updateResume();
+  });
+
+  document.getElementById('downloadPdfBtn').addEventListener('click', () => {
+    const element = document.getElementById('resume');
+    if (typeof html2pdf === 'function') {
+      html2pdf().from(element).save('Resume.pdf');
+    } else {
+      window.print();
+    }
+  });
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (saved) setFormData(saved);
+  } catch (_) {}
+  updateResume();
 </script>
 </body>
 </html>
